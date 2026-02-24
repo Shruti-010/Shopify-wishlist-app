@@ -1,0 +1,29 @@
+/* Main grid */
+.settings-grid {
+  display: grid;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+/* Left text */
+.settings-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 300px;
+}
+
+/* Form spacing */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Desktop layout */
+@media (min-width: 768px) {
+  .settings-grid {
+    grid-template-columns: 1fr 2fr; /* left small, right big */
+    align-items: start;
+  }
+}

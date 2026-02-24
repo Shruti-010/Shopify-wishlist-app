@@ -1,0 +1,51 @@
+import "../styles/settings.css"
+import { useLoaderData, Form } from "react-router";
+// import { json } from "@remix-run/node";
+
+// Loader
+export const loader = async () => {
+  let settings = {
+    name: "My App updated",
+    description: "This is my app description."
+  }
+  return settings;
+}
+
+// Action
+export const action = async ({ request }) => {
+  const formData = await request.formData();
+  const settings = Object.fromEntries(formData);
+  console.log("Settings updated:", settings);
+  return settings;
+}
+
+export default function SettingsPage({ }) {
+  const data = useLoaderData();
+
+  return (
+    <s-page heading="Settings">
+      <Form method="post">
+        <s-section>
+          <div className="settings-grid">
+            {/* Left */}
+            <div className="settings-text">
+              <s-text variant="headingXl">Settings</s-text>
+              <s-text>
+                Update app settings and preferences.
+              </s-text>
+            </div>
+
+            {/* Right */}
+            <s-card>
+              <div className="form-stack">
+                <s-text-field label="App Name" name="name" defaultValue={data.name}></s-text-field>
+                <s-text-field label="Description" name="description" defaultValue={data.description}></s-text-field>
+                <s-button variant="primary" type="submit">Submit</s-button>
+              </div>
+            </s-card>
+          </div>
+        </s-section>
+      </Form>
+    </s-page>
+  );
+}
