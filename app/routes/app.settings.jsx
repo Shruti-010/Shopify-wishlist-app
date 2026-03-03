@@ -1,13 +1,11 @@
 import "../styles/settings.css"
 import { useLoaderData, Form } from "react-router";
-// import { json } from "@remix-run/node";
+import db from "../db.server";
 
 // Loader
 export const loader = async () => {
-  let settings = {
-    name: "My App updated",
-    description: "This is my app description."
-  }
+  let settings = await db.settings.findFirst();  // to fetch the data from db when page reload
+
   return settings;
 }
 
@@ -15,7 +13,18 @@ export const loader = async () => {
 export const action = async ({ request }) => {
   const formData = await request.formData();
   const settings = Object.fromEntries(formData);
-  console.log("Settings updated:", settings);
+
+  // upadate database
+  await db.settings.upsert({
+    where: { name: settings.name },
+    update: {
+      description: settings.description
+    },
+    create: {
+      name: settings.name,
+      description: settings.description
+    }
+  });
   return settings;
 }
 
@@ -38,8 +47,8 @@ export default function SettingsPage({ }) {
             {/* Right */}
             <s-card>
               <div className="form-stack">
-                <s-text-field label="App Name" name="name" defaultValue={data.name}></s-text-field>
-                <s-text-field label="Description" name="description" defaultValue={data.description}></s-text-field>
+                <s-text-field label="App Name" name="name" defaultValue={data?.name}></s-text-field>
+                <s-text-field label="Description" name="description" defaultValue={data?.description}></s-text-field>
                 <s-button variant="primary" type="submit">Submit</s-button>
               </div>
             </s-card>
