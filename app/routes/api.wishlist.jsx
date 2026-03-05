@@ -1,10 +1,27 @@
 import db from "../db.server";
 import { corsResponse } from "../utils/cors.server";
 
-export async function loader() {
+export async function loader({ request }) {
+  const url = new URL(request.url);
+
+  const productId = url.searchParams.get("productId");
+  const customerId = url.searchParams.get("customerId");
+  const shop = url.searchParams.get("shop");
+
+  if (!productId || !customerId || !shop) {
+    return corsResponse({ inWishlist: false });
+  }
+
+  const item = await db.wishlist.findFirst({
+    where: {
+      productId,
+      customerId,
+      shop,
+    },
+  });
+
   return corsResponse({
-    ok: true,
-    message: "hello from API",
+    inWishlist: !!item,
   });
 }
 
@@ -17,8 +34,8 @@ export async function action({ request }) {
       status: 204,
       headers: {
         "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-      "Access-Control-Allow-Headers": "*",
+        "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
+        "Access-Control-Allow-Headers": "*",
       },
     });
   }

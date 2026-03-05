@@ -44,4 +44,5 @@ model Wishlist {
   productId String?
   shop      String?
   createdAt DateTime @default(now())
+  @@unique([customerId, productId, shop])
 }
